@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="system">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>stoiko — твой ежедневный помощник</title>
+<meta name="theme-color" content="#0f1115" />
+<style>
+/* ====== БАЗА И ТЕМЫ ====== */
+:root {
+  --bg: #0f1115;
+  --bg-2: #0c0f14;
+  --card: #141821;
+  --text: #e6e6e6;
+  --muted: #a0a6ad;
+  --accent: #22c55e;
+  --accent2: #60a5fa;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --border: #232838;
+  --shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --bg: #f6f7fb; --bg-2: #eef0f6; --card:#ffffff; --text:#0e1117; --muted:#667085; --border:#e5e7eb;
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+  }
+}
+:root[data-theme="light"] { --bg: #f6f7fb; --bg-2:#eef0f6; --card:#ffffff; --text:#0e1117; --muted:#667085; --border:#e5e7eb; --shadow:0 10px 30px rgba(0,0,0,.08); }
+:root[data-theme="dark"] { --bg:#0f1115; --bg-2:#0c0f14; --card:#141821; --text:#e6e6e6; --muted:#a0a6ad; --border:#232838; --shadow:0 10px 30px rgba(0,0,0,.35); }
+:root[data-theme="amoled"] { --bg:#000; --bg-2:#000; --card:#0b0b0b; --text:#fafafa; --muted:#9aa0a6; --border:#111; --shadow:none; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg), var(--bg-2));
+}
+
+/* ====== ЛЕЙАУТ ====== */
+.container { max-width: 980px; margin: 0 auto; padding: 16px; }
+.header {
+  position: sticky; top: 0; z-index: 5; padding: 14px 0 8px; backdrop-filter: saturate(1.1) blur(6px);
+  background: linear-gradient(180deg, rgba(0,0,0,.25), transparent);
+  display:flex; align-items:center; gap:12px;
+}
+.logo { display:flex; align-items:center; gap:10px; }
+.logo-badge { width: 28px; height: 28px; border-radius: 8px; background: radial-gradient(120% 120% at 10% 10%, var(--accent), transparent 60%), #0e1014; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.logo-badge::after { content:''; position:absolute; inset:0; background: conic-gradient(from 210deg, transparent 0 75%, rgba(255,255,255,.18) 85% 100%); mix-blend-mode: overlay; }
+.brand { font-weight: 800; letter-spacing:.3px; font-size: 18px; }
+.header-actions { margin-left: auto; display:flex; gap:8px; flex-wrap: wrap; }
+
+.tabs { display:flex; gap:8px; margin: 8px 0 16px; flex-wrap: wrap; }
+.tab {
+  padding: 8px 12px; border-radius: 12px; border:1px solid var(--border); color: var(--muted);
+  background: rgba(255,255,255,.03); cursor:pointer; transition: .2s transform, .2s background, .2s color, .2s border-color;
+}
+.tab:hover { transform: translateY(-1px); }
+.tab.active { color: var(--text); border-color: var(--accent); background: rgba(34,197,94,.12); box-shadow: 0 8px 20px rgba(34,197,94,.1); }
+
+.grid {
+  display:grid; gap:12px; grid-template-columns: repeat(6, 1fr);
+}
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 680px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  transition: .3s transform, .3s box-shadow;
+  overflow: hidden;
+}
+.card:hover { transform: translateY(-2px); }
+
+.card h3 { margin:0 0 8px; font-size: 16px; display:flex; align-items:center; gap:6px;}
+.row { display:flex; align-items:center; gap:8px; }
+.col { display:flex; flex-direction:column; gap:8px; }
+
+.input, .select, .textarea {
+  width: 100%; padding:10px 12px; border-radius: 12px; border:1px solid var(--border); background: #0e121a; color: var(--text);
+}
+:root[data-theme="light"] .input, :root[data-theme="light"] .select, :root[data-theme="light"] .textarea { background: #f8fafc; }
+.textarea { min-height: 64px; resize: vertical; }
+
+.btn {
+  padding: 9px 12px; border-radius: 12px; border:1px solid var(--border);
+  background: rgba(255,255,255,.03); color: var(--text); cursor:pointer; transition:.2s transform, .2s background, .2s border-color;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.primary { border-color: var(--accent); background: rgba(34,197,94,.12); }
+.btn.danger { border-color: var(--danger); color: #fff; background: rgba(239,68,68,.15); }
+.btn.warn { border-color: var(--warn); color: #fff; background: rgba(245,158,11,.16); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn:disabled { opacity:.6; cursor:not-allowed; }
+
+.kpi { font-weight: 800; }
+.badge { padding:4px 10px; border-radius: 999px; font-size: 12px; border:1px solid var(--border); color: var(--muted); }
+
+.list { display:flex; flex-direction:column; gap:8px; }
+.item {
+  display:flex; align-items:center; gap:8px; padding:8px; border:1px solid var(--border); border-radius:12px;
+  background: rgba(255,255,255,.02); transition: .2s background, .2s transform, .2s border-color;
+}
+.item.done { opacity:.6; text-decoration: line-through; }
+
+.small { font-size: 12px; color: var(--muted); }
+.hr { height:1px; background: var(--border); border:0; margin:8px 0; }
+
+/* ====== КАЛЕНДАРЬ ====== */
+.calendar { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }
+.day { border:1px solid var(--border); padding:8px; border-radius:12px; min-height:64px; background: rgba(255,255,255,.02); }
+.day.today { border-color: var(--accent2); box-shadow: inset 0 0 0 1px rgba(96,165,250,.2); }
+.day .small { display:flex; justify-content: space-between; }
+
+/* ====== ОВЕРЛЕИ ====== */
+.overlay {
+  position: fixed; inset:0; background: rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index: 10;
+}
+.overlay.show { display:flex; animation: fadeIn .2s ease-out; }
+.modal {
+  background: var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; width:min(520px, 92%); box-shadow: var(--shadow);
+  transform: translateY(6px); animation: rise .25s ease-out forwards;
+}
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rise { to { transform: translateY(0) } }
+
+/* ====== МАЛЕНЬКИЕ АНИМАЦИИ ====== */
+.pulse { animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.35) } 70% { box-shadow: 0 0 0 18px rgba(34,197,94,0) } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0) } }
+
+/* ====== ПОДВАЛ ====== */
+.footer { margin: 18px 0 8px; text-align:center; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div class="logo">
+      <div class="logo-badge"></div>
+      <div class="brand">stoiko</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="themeBtn">Тема</button>
+      <button class="btn" id="exportBtn">Экспорт</button>
+      <button class="btn warn" id="importBtn">Импорт</button>
+      <button class="btn danger" id="resetBtn">Сброс</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="сегодня">Сегодня</button>
+    <button class="tab" data-tab="задачи">Задачи</button>
+    <button class="tab" data-tab="когда-нибудь">Когда‑нибудь</button>
+  </div>
+
+  <main id="view">
+    <!-- Сегодня -->
+    <div class="grid" data-view="сегодня">
+      <section class="card">
+        <h3>🎯 Цели</h3>
+        <div class="row" style="gap:8px; flex-wrap:wrap;">
+          <input class="input" id="goalTitle" placeholder="Новая цель..." />
+          <select class="select" id="goalArea">
+            <option>личное</option><option>здоровье</option><option>карьера</option><option>семья</option><option>проект</option>
+          </select>
+          <button class="btn primary" id="addGoalBtn">Добавить</button>
+        </div>
+        <div id="goalsList" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h3>▶️ Фокус</h3>
+        <div class="row" style="gap:12px; align-items:baseline;">
+          <div class="kpi" id="focusTime" style="font-size:28px;">25:00</div>
+          <span class="badge">Помодоро 25/5</span>
+        </div>
+        <div class="row" style="gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button class="btn primary" id="focusStart">Старт</button>
+          <button class="btn" id="focusPause">Пауза</button>
+          <button class="btn" id="focusReset">Сброс</button>
+        </div>
+        <div class="small" style="margin-top:8px;">Сессий: <span id="focusSessions">0</span> · Минут: <span id="focusMinutes">0</span></div>
+      </section>
+
+      <section class="card">
+        <h3>🔁 Ритм</h3>
+        <div class="row" style="gap:8px; margin-bottom:6px;">
+          <input class="input" id="habitTitle" placeholder="Новая привычка..." />
+          <button class="btn primary" id="addHabitBtn">Добавить</button>
+        </div>
+        <div id="habitsList" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h3>✅ Задачи на сегодня</h3>
+        <div class="row" style="gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <input class="input" id="todayTaskTitle" placeholder="Что сделаешь сегодня?" />
+          <input class="input" type="date" id="todayTaskDate" />
+          <select class="select" id="todayTaskPriority">
+            <option>средний</option><option>низкий</option><option>высокий</option>
+          </select>
+          <button class="btn primary" id="addTodayTaskBtn">Добавить</button>
+        </div>
+        <div id="todayTasksList" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h3>📅 Календарь</h3>
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <div class="row" style="gap:8px;">
+            <button class="btn" id="calPrev">←</button>
+            <div class="kpi" id="calTitle">Месяц</div>
+            <button class="btn" id="calNext">→</button>
+          </div>
+          <span class="badge">Обзор</span>
+        </div>
+        <div class="calendar" id="calendarGrid"></div>
+      </section>
+
+      <section class="card">
+        <h3>🧭 Трекер (история)</h3>
+        <div id="logList" class="list"></div>
+      </section>
+    </div>
+
+    <!-- Задачи -->
+    <div class="grid" data-view="задачи" style="display:none;">
+      <section class="card">
+        <h3>🗂️ Все задачи</h3>
+        <div class="row" style="gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <input class="input" id="taskTitle" placeholder="Новая задача..." />
+          <input class="input" type="date" id="taskDate" />
+          <select class="select" id="taskPriority">
+            <option>средний</option><option>низкий</option><option>высокий</option>
+          </select>
+          <label class="row small" style="gap:6px;"><input type="checkbox" id="taskSomeday" /> В «Когда‑нибудь»</label>
+          <button class="btn primary" id="addTaskBtn">Добавить</button>
+        </div>
+        <div id="tasksList" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h3>📦 Проекты</h3>
+        <div class="row" style="gap:8px; margin-bottom:6px;">
+          <input class="input" id="projectTitle" placeholder="Новый проект..." />
+          <button class="btn primary" id="addProjectBtn">Добавить</button>
+        </div>
+        <div id="projectsList" class="list"></div>
+      </section>
+    </div>
+
+    <!-- Когда-нибудь -->
+    <div class="grid" data-view="когда-нибудь" style="display:none;">
+      <section class="card">
+        <h3>💤 Когда‑нибудь</h3>
+        <div id="somedayList" class="list"></div>
+      </section>
+      <section class="card">
+        <h3>💡 Идеи</h3>
+        <textarea class="textarea" id="ideasBox" placeholder="Запиши идеи, к которым вернёшься позже..."></textarea>
+        <div class="small">Сохраняется автоматически</div>
+      </section>
+    </div>
+  </main>
+
+  <div class="footer">Сделано для тебя, чтобы двигаться вперёд спокойно и устойчиво — stoiko</div>
+</div>
+
+<!-- ====== ПРИВЕТСТВЕННЫЙ ЭКРАН ====== -->
+<div class="overlay" id="welcome">
+  <div class="modal">
+    <h2 style="margin:0 0 6px;">Добро пожаловать в stoiko 👋</h2>
+    <p class="small" id="welcomeMotivation" style="margin-top:0">Пусть сегодня будет на один шаг ближе к твоей цели.</p>
+    <div class="hr"></div>
+    <div class="col">
+      <div class="row" style="gap:8px; flex-wrap:wrap;">
+        <button class="btn primary pulse" id="startBtn">Начать</button>
+        <button class="btn" id="themeCycleBtn">Сменить тему</button>
+      </div>
+      <div class="small">Можно менять тему позже в правом верхнем углу.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== УТИЛИТЫ/ХРАНИЛИЩЕ ====== */
+const uid = () => Math.random().toString(36).slice(2,10);
+const todayISO = () => new Date().toISOString().slice(0,10);
+const nowISO = () => new Date().toISOString();
+
+const MOTIVATIONS = [
+  "Маленькие шаги каждый день — это и есть большая перемена.",
+  "Стабильность сильнее вдохновения. Просто начинай.",
+  "Фокус на одном — энергия возвращается.",
+  "Сегодня — лучшая версия вчерашнего тебя.",
+  "То, что ты считаешь малым, складывается в большое."
+];
+
+const THEMES = ["system","light","dark","amoled"];
+
+const DEFAULT_STATE = {
+  version: 1,
+  tasks: [],
+  goals: [],
+  habits: [],
+  projects: [],
+  focus: { sessions: 0, minutes: 0, lastStarted: null },
+  log: [],
+  ideas: ""
+};
+
+let state = loadState();
+function loadState(){
+  try {
+    const raw = localStorage.getItem('stoiko');
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    // миграции под версию
+    if (parsed.version !== DEFAULT_STATE.version) parsed.version = DEFAULT_STATE.version;
+    return { ...structuredClone(DEFAULT_STATE), ...parsed };
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+function saveState(){ localStorage.setItem('stoiko', JSON.stringify(state)); }
+
+function logEvent(type, message){
+  state.log.push({ id: uid(), time: nowISO(), type, message });
+  saveState();
+  renderLog();
+}
+
+/* ====== ТЕМЫ ====== */
+let theme = localStorage.getItem('stoiko-theme') || 'system';
+applyTheme(theme);
+function applyTheme(v){
+  document.documentElement.setAttribute('data-theme', v);
+  localStorage.setItem('stoiko-theme', v);
+}
+function cycleTheme(){
+  const i = THEMES.indexOf(theme);
+  theme = THEMES[(i+1)%THEMES.length];
+  applyTheme(theme);
+}
+
+/* ====== ТАБЫ ====== */
+const tabButtons = Array.from(document.querySelectorAll('.tab'));
+let currentTab = 'сегодня';
+tabButtons.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+function setTab(name){
+  currentTab = name;
+  tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab===name));
+  Array.from(document.querySelectorAll('[data-view]')).forEach(v => { v.style.display = v.getAttribute('data-view')===name ? '' : 'none'; });
+}
+
+/* ====== ЦЕЛИ ====== */
+const goalsList = document.getElementById('goalsList');
+document.getElementById('addGoalBtn').onclick = () => {
+  const title = document.getElementById('goalTitle').value.trim();
+  const area = document.getElementById('goalArea').value;
+  if(!title) return;
+  state.goals.unshift({ id: uid(), title, area, progress: 0, createdAt: nowISO() });
+  saveState(); logEvent('goal:add', `Цель: ${title}`);
+  document.getElementById('goalTitle').value = '';
+  renderGoals();
+};
+function renderGoals(){
+  goalsList.innerHTML = '';
+  state.goals.forEach(g => {
+    const item = document.createElement('div'); item.className = 'item';
+    item.innerHTML = `
+      <div style="flex:1">
+        <div>${escapeHtml(g.title)}</div>
+        <div class="small">Область: ${escapeHtml(g.area)}</div>
+        <input type="range" min="0" max="100" value="${g.progress}" style="width:100%" />
+      </div>
+      <span class="badge">${g.progress}%</span>
+    `;
+    item.querySelector('input').oninput = (e)=> {
+      g.progress = Number(e.target.value);
+      saveState(); logEvent('goal:update', `Прогресс «${g.title}»: ${g.progress}%`);
+      item.querySelector('.badge').textContent = g.progress + '%';
+    };
+    goalsList.appendChild(item);
+  });
+}
+
+/* ====== ФОКУС ====== */
+const focusTime = document.getElementById('focusTime');
+const focusSessions = document.getElementById('focusSessions');
+const focusMinutes = document.getElementById('focusMinutes');
+let focusSeconds = 25*60;
+let focusTimer = null;
+function updateFocusUI(){
+  const mm = String(Math.floor(focusSeconds/60)).padStart(2,'0');
+  const ss = String(focusSeconds%60).padStart(2,'0');
+  focusTime.textContent = `${mm}:${ss}`;
+  focusSessions.textContent = state.focus.sessions;
+  focusMinutes.textContent = state.focus.minutes;
+}
+function beep(){
+  // легкий короткий сигнал (WebAudio)
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 880;
+    o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    o.start();
+    setTimeout(()=>{ g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2); o.stop(ctx.currentTime + 0.25); }, 400);
+  } catch {}
+}
+document.getElementById('focusStart').onclick = () => {
+  if (focusTimer) return;
+  focusTimer = setInterval(()=> {
+    focusSeconds--;
+    if (focusSeconds <= 0){
+      clearInterval(focusTimer); focusTimer = null;
+      focusSeconds = 5*60; // авто-переход на перерыв
+      state.focus.sessions += 1; state.focus.minutes += 25; state.focus.lastStarted = nowISO();
+      saveState(); logEvent('focus:session', `Фокус +25 мин`);
+      beep();
+    }
+    updateFocusUI();
+  }, 1000);
+};
+document.getElementById('focusPause').onclick = () => { clearInterval(focusTimer); focusTimer = null; };
+document.getElementById('focusReset').onclick = () => { focusSeconds = 25*60; updateFocusUI(); };
+
+/* ====== ПРИВЫЧКИ ====== */
+const habitsList = document.getElementById('habitsList');
+document.getElementById('addHabitBtn').onclick = () => {
+  const title = document.getElementById('habitTitle').value.trim();
+  if(!title) return;
+  state.habits.unshift({ id: uid(), title, days: {}, createdAt: nowISO() });
+  saveState(); logEvent('habit:add', `Привычка: ${title}`);
+  document.getElementById('habitTitle').value = '';
+  renderHabits();
+};
+function recent7(){
+  const d = new Date();
+  return Array.from({length:7}).map((_,i)=> {
+    const t = new Date(d); t.setDate(d.getDate() - (6-i));
+    return t.toISOString().slice(0,10);
+  });
+}
+function renderHabits(){
+  habitsList.innerHTML = '';
+  const days = recent7();
+  state.habits.forEach(h => {
+    const wrap = document.createElement('div'); wrap.className = 'item'; wrap.style.alignItems = 'stretch';
+    const left = document.createElement('div'); left.style.flex = '1';
+    left.innerHTML = `<div>${escapeHtml(h.title)}</div><div class="small">Последние 7 дней</div>`;
+    const right = document.createElement('div'); right.className = 'row'; right.style.gap = '6px';
+    days.forEach(key => {
+      const b = document.createElement('button'); b.className = 'btn'; b.style.width='34px'; b.style.height='34px';
+      if (h.days[key]) b.classList.add('primary');
+      b.textContent = new Date(key).toLocaleDateString('ru-RU', { weekday:'short' }).slice(0,1);
+      b.title = new Date(key).toLocaleDateString('ru-RU');
+      b.onclick = () => {
+        h.days[key] = !h.days[key]; saveState(); logEvent('habit:toggle', `Привычка «${h.title}»: ${key}`);
+        renderHabits();
+      };
+      right.appendChild(b);
+    });
+    wrap.appendChild(left); wrap.appendChild(right);
+    habitsList.appendChild(wrap);
+  });
+}
+
+/* ====== ЗАДАЧИ ====== */
+function taskItem(t){
+  const div = document.createElement('div'); div.className = 'item' + (t.done ? ' done' : '');
+  const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = t.done;
+  checkbox.onchange = ()=> {
+    t.done = !t.done;
+    t.completedAt = t.done ? nowISO() : null;
+    saveState(); logEvent('task:toggle', `${t.done ? 'Выполнена' : 'Снята'}: ${t.title}`);
+    renderAllTasks();
+    renderTodayTasks();
+    renderCalendar();
+  };
+  const info = document.createElement('div'); info.style.flex='1';
+  const meta = `${t.date ? 'Срок: '+formatDate(t.date) : 'Без срока'} · Приоритет: ${t.priority}${t.someday ? ' · Когда‑нибудь':''}`;
+  info.innerHTML = `<div>${escapeHtml(t.title)}</div><div class="small">${meta}</div>`;
+  const del = document.createElement('button'); del.className = 'btn danger'; del.textContent = 'Удалить';
+  del.onclick = ()=> {
+    state.tasks = state.tasks.filter(x=>x.id!==t.id); saveState(); logEvent('task:remove', `Удалена: ${t.title}`); renderAllTasks(); renderTodayTasks(); renderSomeday(); renderCalendar();
+  };
+  div.appendChild(checkbox); div.appendChild(info); div.appendChild(del);
+  return div;
+}
+function addTaskGeneric({title, date, priority, someday}){
+  const task = { id: uid(), title, date: date||'', priority: priority||'средний', someday: !!someday, done:false, createdAt: nowISO(), completedAt: null };
+  state.tasks.unshift(task); saveState(); logEvent('task:add', `Задача: ${title}`);
+}
+
+const tasksList = document.getElementById('tasksList');
+document.getElementById('addTaskBtn').onclick = () => {
+  const title = document.getElementById('taskTitle').value.trim();
+  const date = document.getElementById('taskDate').value;
+  const priority = document.getElementById('taskPriority').value;
+  const someday = document.getElementById('taskSomeday').checked;
+  if(!title) return;
+  addTaskGeneric({title, date, priority, someday});
+  document.getElementById('taskTitle').value = '';
+  document.getElementById('taskDate').value = '';
+  document.getElementById('taskSomeday').checked = false;
+  renderAllTasks(); renderSomeday(); renderCalendar();
+};
+
+const todayTasksList = document.getElementById('todayTasksList');
+document.getElementById('addTodayTaskBtn').onclick = () => {
+  const title = document.getElementById('todayTaskTitle').value.trim();
+  const date = document.getElementById('todayTaskDate').value || todayISO();
+  const priority = document.getElementById('todayTaskPriority').value;
+  if(!title) return;
+  addTaskGeneric({title, date, priority, someday:false});
+  document.getElementById('todayTaskTitle').value = '';
+  document.getElementById('todayTaskDate').value = '';
+  renderTodayTasks(); renderAllTasks(); renderCalendar();
+};
+
+function renderAllTasks(){
+  tasksList.innerHTML = '';
+  state.tasks.forEach(t => tasksList.appendChild(taskItem(t)));
+}
+function renderTodayTasks(){
+  todayTasksList.innerHTML = '';
+  const list = state.tasks.filter(t => !t.someday && t.date === todayISO());
+  list.forEach(t => todayTasksList.appendChild(taskItem(t)));
+}
+
+/* ====== SOMEDAY ====== */
+const somedayList = document.getElementById('somedayList');
+function renderSomeday(){
+  somedayList.innerHTML = '';
+  state.tasks.filter(t=>t.someday).forEach(t => somedayList.appendChild(taskItem(t)));
+}
+
+/* ====== ПРОЕКТЫ ====== */
+const projectsList = document.getElementById('projectsList');
+document.getElementById('addProjectBtn').onclick = () => {
+  const title = document.getElementById('projectTitle').value.trim();
+  if(!title) return;
+  state.projects.unshift({ id: uid(), title, color: '#60a5fa', createdAt: nowISO() });
+  saveState(); logEvent('project:add', `Проект: ${title}`);
+  document.getElementById('projectTitle').value = '';
+  renderProjects();
+};
+function renderProjects(){
+  projectsList.innerHTML = '';
+  state.projects.forEach(p => {
+    const count = state.tasks.filter(t => t.projectId === p.id && !t.done).length;
+    const div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = `
+      <div style="width:10px;height:10px;border-radius:2px;background:${p.color}"></div>
+      <div style="flex:1">${escapeHtml(p.title)}</div>
+      <span class="badge">${count} задач</span>
+    `;
+    projectsList.appendChild(div);
+  });
+}
+
+/* ====== КАЛЕНДАРЬ ====== */
+const calTitle = document.getElementById('calTitle');
+const calGrid = document.getElementById('calendarGrid');
+let calMonth = startOfMonth(new Date());
+function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+function startOfWeek(d){ const nd = new Date(d); const day = (nd.getDay()+6)%7; nd.setDate(nd.getDate()-day); return nd; }
+function addMonths(d, m){ const nd = new Date(d); nd.setMonth(nd.getMonth()+m); return nd; }
+function renderCalendar(){
+  const monthStart = calMonth;
+  const start = startOfWeek(new Date(monthStart));
+  calTitle.textContent = monthStart.toLocaleDateString('ru-RU', { month:'long', year:'numeric' });
+  calGrid.innerHTML = '';
+  for (let i=0; i<42; i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    const iso = d.toISOString().slice(0,10);
+    const dayTasks = state.tasks.filter(t => t.date === iso);
+    const cell = document.createElement('div'); cell.className = 'day';
+    const isToday = iso === todayISO();
+    const dim = d.getMonth() !== monthStart.getMonth();
+    if (isToday) cell.classList.add('today');
+    if (dim) cell.style.opacity = .55;
+    const top = document.createElement('div'); top.className = 'small';
+    top.innerHTML = `<span>${String(d.getDate()).padStart(2,'0')}</span><span>${dayTasks.filter(t=>!t.done).length}</span>`;
+    cell.appendChild(top);
+    dayTasks.slice(0,3).forEach(t => {
+      const line = document.createElement('div'); line.className = 'small';
+      line.textContent = '• ' + t.title;
+      cell.appendChild(line);
+    });
+    if (dayTasks.length > 3){
+      const more = document.createElement('div'); more.className = 'small'; more.textContent = `+${dayTasks.length-3} ещё`;
+      cell.appendChild(more);
+    }
+    calGrid.appendChild(cell);
+  }
+}
+document.getElementById('calPrev').onclick = ()=> { calMonth = addMonths(calMonth, -1); renderCalendar(); }
+document.getElementById('calNext').onclick = ()=> { calMonth = addMonths(calMonth, 1); renderCalendar(); }
+
+/* ====== ИСТОРИЯ ====== */
+const logList = document.getElementById('logList');
+function renderLog(){
+  logList.innerHTML = '';
+  const last = state.log.slice(-30).reverse();
+  if (!last.length) { const e = document.createElement('div'); e.className='small'; e.textContent='История пуста'; logList.appendChild(e); return; }
+  last.forEach(e => {
+    const row = document.createElement('div'); row.className='item';
+    row.innerHTML = `
+      <div style="flex:1">
+        <div>${escapeHtml(e.message)}</div>
+        <div class="small">${formatDateTime(e.time)}</div>
+      </div>
+      <span class="badge">${e.type}</span>
+    `;
+    logList.appendChild(row);
+  });
+}
+
+/* ====== ИДЕИ ====== */
+const ideasBox = document.getElementById('ideasBox');
+ideasBox.oninput = () => { state.ideas = ideasBox.value; saveState(); };
+
+/* ====== ЭКСПОРТ/ИМПОРТ/СБРОС ====== */
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `stoiko-backup-${todayISO()}.json`; a.click();
+  URL.revokeObjectURL(url);
+};
+document.getElementById('importBtn').onclick = () => {
+  const input = document.createElement('input'); input.type='file'; input.accept='application/json';
+  input.onchange = async () => {
+    const f = input.files?.[0]; if(!f) return;
+    const text = await f.text();
+    try {
+      const data = JSON.parse(text);
+      state = { ...structuredClone(DEFAULT_STATE), ...data };
+      saveState(); logEvent('data:import', 'Данные импортированы'); initialRender();
+    } catch { alert('Файл повреждён или неверный формат'); }
+  };
+  input.click();
+};
+document.getElementById('resetBtn').onclick = () => {
+  if (!confirm('Очистить все данные?')) return;
+  state = structuredClone(DEFAULT_STATE);
+  saveState(); initialRender();
+};
+
+/* ====== ТЕМЫ UI ====== */
+document.getElementById('themeBtn').onclick = ()=> { cycleTheme(); };
+
+/* ====== ПРИВЕТСТВИЕ ====== */
+const welcome = document.getElementById('welcome');
+const startBtn = document.getElementById('startBtn');
+const themeCycleBtn = document.getElementById('themeCycleBtn');
+themeCycleBtn.onclick = ()=> { cycleTheme(); };
+startBtn.onclick = ()=> { welcome.classList.remove('show'); localStorage.setItem('stoiko-welcome', '1'); };
+
+function showWelcomeIfFirstTime(){
+  const seen = localStorage.getItem('stoiko-welcome');
+  if (!seen) {
+    document.getElementById('welcomeMotivation').textContent = MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+    welcome.classList.add('show');
+  }
+}
+
+/* ====== РЕНДЕРЫ ====== */
+function renderProjects(){ /* переопределено выше, оставлено для порядка */ }
+function initialRender(){
+  // цели/привычки/задачи
+  renderGoals();
+  renderHabits();
+  renderAllTasks();
+  renderTodayTasks();
+  renderSomeday();
+  renderProjects();
+  // календарь/лог
+  renderCalendar();
+  renderLog();
+  // идеи
+  ideasBox.value = state.ideas || '';
+  // фокус
+  updateFocusUI();
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m])); }
+function formatDate(iso){ const d = new Date(iso); if (Number.isNaN(d.getTime())) return iso; return d.toLocaleDateString('ru-RU'); }
+function formatDateTime(iso){ const d = new Date(iso); if (Number.isNaN(d.getTime())) return iso; return d.toLocaleString('ru-RU', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' }); }
+
+/* ====== ЗАГРУЗКА ====== */
+document.addEventListener('DOMContentLoaded', () => {
+  // вкладки
+  setTab('сегодня');
+  // мотивация на старте в шапке приветствия
+  showWelcomeIfFirstTime();
+  // первичный рендер
+  initialRender();
+});
+</script>
+</body>
+</html>
